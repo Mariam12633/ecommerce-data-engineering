@@ -4,11 +4,10 @@ from pathlib import Path
 import pandas as pd
 import logging
 
-# Project paths
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 RAW_DATA_DIR = BASE_DIR / "data" / "raw"
 
-# Expected input files
 EXPECTED_FILES = [
     "olist_customers_dataset.csv",
     "olist_geolocation_dataset.csv",
@@ -21,7 +20,7 @@ EXPECTED_FILES = [
     "product_category_name_translation.csv"
 ]
 
-# Logging configuration
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s"

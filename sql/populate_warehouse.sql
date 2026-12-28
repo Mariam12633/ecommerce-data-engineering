@@ -1,9 +1,4 @@
 
--- ============================================
--- Populate E-Commerce Data Warehouse
--- ============================================
-
--- Reset tables for a full refresh
 
 TRUNCATE TABLE
     warehouse.fact_sales,
@@ -12,11 +7,6 @@ TRUNCATE TABLE
     warehouse.dim_sellers,
     warehouse.dim_date
 RESTART IDENTITY;
-
-
--- ============================================
--- 1. Populate Customer Dimension
--- ============================================
 
 INSERT INTO warehouse.dim_customers (
     customer_id,
@@ -32,11 +22,6 @@ SELECT
     customer_city,
     customer_state
 FROM staging.customers;
-
-
--- ============================================
--- 2. Populate Product Dimension
--- ============================================
 
 INSERT INTO warehouse.dim_products (
     product_id,
@@ -70,10 +55,6 @@ LEFT JOIN staging.category_translation AS c
        c.product_category_name;
 
 
--- ============================================
--- 3. Populate Seller Dimension
--- ============================================
-
 INSERT INTO warehouse.dim_sellers (
     seller_id,
     zip_code_prefix,
@@ -87,10 +68,6 @@ SELECT
     seller_state
 FROM staging.sellers;
 
-
--- ============================================
--- 4. Populate Date Dimension
--- ============================================
 
 INSERT INTO warehouse.dim_date (
     date_key,
@@ -128,10 +105,6 @@ FROM GENERATE_SERIES(
     INTERVAL '1 day'
 ) AS dates(d);
 
-
--- ============================================
--- 5. Populate Sales Fact Table
--- ============================================
 
 INSERT INTO warehouse.fact_sales (
     order_id,
