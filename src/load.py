@@ -13,17 +13,17 @@ from transform import transform_all
 from validate import validate_all
 
 
-# Project paths
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 SQL_DIR = BASE_DIR / "sql"
 
-# Load environment variables
+
 load_dotenv(BASE_DIR / ".env")
 
 logger = logging.getLogger(__name__)
 
 
-# Dataset to database table mapping
+
 TABLE_MAPPING = {
     "olist_customers_dataset": "customers",
     "olist_geolocation_dataset": "geolocation",
