@@ -4,7 +4,7 @@ import logging
 
 from extract import extract_all
 
-# Project paths
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 PROCESSED_DATA_DIR = BASE_DIR / "data" / "processed"
 
@@ -103,13 +103,13 @@ def clean_products(df: pd.DataFrame) -> pd.DataFrame:
 
     df = df.copy()
 
-    # Fix column names
+   
     df = df.rename(columns={
         "product_name_lenght": "product_name_length",
         "product_description_lenght": "product_description_length"
     })
 
-    # Handle missing categories
+   
     missing_categories = df["product_category_name"].isna().sum()
 
     df["product_category_name"] = (
@@ -121,7 +121,7 @@ def clean_products(df: pd.DataFrame) -> pd.DataFrame:
         missing_categories
     )
 
-    # Convert integer columns
+    
     integer_columns = [
         "product_name_length",
         "product_description_length",
