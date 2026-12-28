@@ -154,20 +154,11 @@ def ecommerce_etl_pipeline():
                             AS target_freight
                 """)).mappings().one()
 
-                checks = {
-                    "Row count": (
-                        result["source_count"] ==
-                        result["target_count"]
-                    ),
-                    "Total price": (
-                        result["source_price"] ==
-                        result["target_price"]
-                    ),
-                    "Total freight": (
-                        result["source_freight"] ==
-                        result["target_freight"]
-                    )
-                }
+               checks = {
+    "Row count": result["source_count"] == result["target_count"],
+    "Total price": result["source_price"] == result["target_price"],
+    "Total freight": result["source_freight"] == result["target_freight"]
+                       }
 
                 for name, passed in checks.items():
 
