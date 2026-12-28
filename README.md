@@ -4,19 +4,20 @@
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
-![Apache Airflow](https://img.shields.io/badge/Apache%20Airflow-017CEE?logo=apacheairflow&logoColor=white)
+![Apache Airflow](https://img.shields.io/badge/Apache-Airflow-017CEE?logo=apacheairflow&logoColor=white)
 ![Tests](https://img.shields.io/badge/Tests-16%20passed-brightgreen)
 
 ## Project Overview
 
-An end-to-end data engineering project that implements an
-automated ETL pipeline and a dimensional data warehouse
-using real-world Brazilian e-commerce data.
+I developed this project to apply and strengthen my skills in
+data engineering using the Brazilian Olist e-commerce dataset.
 
-The project covers the complete data lifecycle, from raw
-CSV ingestion to analytical data modeling, including data
-cleaning, integrity validation, PostgreSQL integration,
-workflow orchestration, and automated unit testing.
+The pipeline processes nine CSV files, cleans and validates
+the data, and loads it into PostgreSQL. The data is then
+organized into a star schema for analytical purposes.
+
+I used Apache Airflow to orchestrate the workflow and Docker
+Compose to manage the development environment.
 
 ## Key Results
 
@@ -42,10 +43,10 @@ flowchart TD
     C --> D["Data Transformation"]
     D --> E["Data Quality Validation"]
     E --> F["Processed Data"]
-    F --> G["PostgreSQL - Staging"]
+    F --> G["PostgreSQL Staging"]
     G --> H["Dimensional Data Warehouse"]
     H --> I["Source-to-Target Validation"]
-    I --> J["Analytics and BI"]
+    I --> J["Data Ready for Analysis"]
 
     K["Apache Airflow"] -.-> C
     K -.-> D
@@ -58,119 +59,60 @@ flowchart TD
 ## Technology Stack
 
 | Technology | Purpose |
-|---|---|
-| Python | ETL development and automation |
-| Pandas | Data processing and transformation |
-| SQL | Data modeling and analytical queries |
-| PostgreSQL | Relational database and data warehouse |
-| SQLAlchemy | Database connectivity |
-| Docker | Containerized infrastructure |
-| Docker Compose | Multi-container management |
-| Apache Airflow | Workflow orchestration and monitoring |
-| pytest | Automated unit testing |
-| Git | Version control |
+|------------|---------|
+| Python and Pandas | Data extraction and transformation |
+| PostgreSQL | Staging and dimensional data warehouse |
+| SQLAlchemy | Database connectivity and loading |
+| SQL | Data modeling and validation |
+| Apache Airflow | Workflow orchestration |
+| Docker Compose | Container management |
+| pytest | Automated testing |
 
 ## Dataset
 
-The project uses the Brazilian E-Commerce Public Dataset
-by Olist, available on Kaggle.
+This project uses the
+[Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce).
 
-Dataset:
-https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce
+It contains nine related datasets covering customers, orders,
+products, sellers, payments, reviews, geolocation, order items
+and product category translations.
 
-The dataset contains information about:
+The data covers the period from September 2016 to October 2018.
 
-- Customers
-- Orders
-- Order items
-- Payments
-- Reviews
-- Products
-- Sellers
-- Geolocation
-- Product category translations
-
-The data covers the period from September 2016
-to October 2018.
+The original CSV files are excluded from this repository.
 
 ## Project Structure
 
-```text
-ecommerce-data-engineering/
-├── dags/
-│   └── ecommerce_etl_dag.py
-├── data/
-│   ├── raw/
-│   └── processed/
-├── docs/
-│   └── images/
-├── sql/
-│   ├── init_schemas.sql
-│   ├── validate_load.sql
-│   ├── create_warehouse.sql
-│   ├── populate_warehouse.sql
-│   └── validate_warehouse.sql
-├── src/
-│   ├── extract.py
-│   ├── transform.py
-│   ├── validate.py
-│   └── load.py
-├── tests/
-│   ├── test_extract.py
-│   ├── test_transform.py
-│   └── test_validate.py
-├── .dockerignore
-├── .env.example
-├── .gitignore
-├── docker-compose.yml
-├── Dockerfile
-├── pytest.ini
-├── requirements.txt
-└── README.md
-```
+| Directory or File | Description |
+|-------------------|-------------|
+| `src/extract.py` | CSV extraction and input file checks |
+| `src/transform.py` | Data cleaning and transformation |
+| `src/validate.py` | Data integrity validation |
+| `src/load.py` | PostgreSQL connection and data loading |
+| `dags/` | Airflow workflow |
+| `sql/` | Database schemas, warehouse population and validation |
+| `tests/` | Automated unit tests |
+| `data/raw/` | Original CSV files |
+| `data/processed/` | Transformed datasets |
+| `docs/images/` | Execution screenshots |
+| `Dockerfile` | Airflow image configuration |
+| `docker-compose.yml` | PostgreSQL and Airflow services |
+| `.env.example` | Environment configuration template |
+| `requirements.txt` | Python dependencies |
 
 ## ETL Pipeline
 
-### 1. Extraction
-
-- Automated CSV ingestion.
-- Required input file validation.
-- Dataset profiling and logging.
-- Explicit error handling for missing files.
-
-### 2. Transformation
-
-- Duplicate record removal.
-- Postal code standardization.
-- Date and timestamp conversion.
-- Column name normalization.
-- Missing category handling.
-- Data type conversion.
-- Processed dataset generation.
-
-### 3. Data Quality Validation
-
-- Primary key uniqueness checks.
-- Composite primary key validation.
-- Null key detection.
-- Foreign key integrity checks.
-- Detection of orphan records.
-
-### 4. Loading
-
-- PostgreSQL connection using SQLAlchemy.
-- Environment-based database configuration.
-- Transactional loading.
-- Batch insertion using chunks.
-- Automated staging table creation.
-- Full-refresh loading strategy.
+| Stage | Description |
+|-------|-------------|
+| Extraction | Read and verify nine CSV files using Pandas. |
+| Transformation | Remove duplicates, handle missing values and standardize data types. |
+| Validation | Check primary keys, foreign keys and referential integrity. |
+| Loading | Load validated data into PostgreSQL staging tables using SQLAlchemy. |
 
 ## Data Warehouse
 
-The analytical data warehouse follows a dimensional
-Star Schema design.
-
-### Dimensional Model
+The analytical warehouse follows a star schema with four
+dimension tables and one fact table.
 
 ```mermaid
 erDiagram
@@ -224,12 +166,10 @@ erDiagram
     }
 ```
 
-The grain of the fact table is one order item,
-uniquely identified by order_id and order_item_id.
+Each record in `fact_sales` represents one order item.
 
-The model implements surrogate keys, primary and
-foreign key constraints, indexes, generated columns,
-and monetary values with fixed decimal precision.
+The combination of `order_id` and `order_item_id` uniquely
+identifies each item within an order.
 
 ### Warehouse Results
 
@@ -241,54 +181,62 @@ and monetary values with fixed decimal precision.
 | dim_date | 774 |
 | fact_sales | 112,650 |
 
+## Challenges and Design Decisions
+
+- Removed 261,831 duplicate geolocation records.
+- Standardized ZIP code prefixes to preserve leading zeros.
+- Designed the fact table at the order-item level.
+
 ## Data Quality and Reconciliation
 
-Source-to-target reconciliation was performed to
-validate the consistency of the dimensional model.
+After building the warehouse, I compared the staging data
+with the final fact table to verify that the loading process
+preserved the expected records and monetary amounts.
 
 | Validation | Result |
 |---|---|
 | Source and target row counts | PASS |
-| Monetary amount reconciliation | PASS |
+| Product price reconciliation | PASS |
+| Freight amount reconciliation | PASS |
 | Calculated total values | PASS |
 | Duplicate business keys | PASS |
 
-| Monetary metric | Amount (BRL) |
+### Monetary Results
+
+| Metric | Amount (BRL) |
 |---|---:|
 | Product prices | 13,591,643.70 |
 | Freight costs | 2,251,909.54 |
 | Combined amount | 15,843,553.24 |
 
-These amounts include all loaded order items,
-regardless of order status.
+These amounts include all loaded order items, regardless
+of their order status.
 
 ![Warehouse Validation](docs/images/warehouse-validation.png)
 
 ## Workflow Orchestration
 
-Apache Airflow orchestrates the pipeline through
-four dependent tasks.
+Apache Airflow manages the execution of four dependent tasks.
 
 ```mermaid
-flowchart LR
-    A["Extract, Transform & Validate"]
-    B["Load Staging"]
-    C["Build Warehouse"]
-    D["Validate Warehouse"]
+flowchart TD
+    A["Extract, Transform and Validate"]
+    B["Load Staging Tables"]
+    C["Build Data Warehouse"]
+    D["Validate Data Warehouse"]
 
     A --> B --> C --> D
 ```
 
-The DAG includes:
+The DAG is triggered manually and includes automatic retries,
+task-level logging and validation checks.
 
-- Task dependencies.
-- Automatic retries.
-- Execution monitoring.
-- Task-level logging.
-- Automated reconciliation checks.
-- Failure propagation through exceptions.
+The final task compares row counts, product prices and
+freight amounts between staging and the warehouse.
 
-### Successful DAG Execution
+If a validation fails, the task raises an exception.
+
+### Airflow Execution
 
 All four tasks completed successfully in an observed
 execution time of 4 minutes and 16 seconds.
@@ -297,7 +245,11 @@ execution time of 4 minutes and 16 seconds.
 
 ## Automated Testing
 
-The project includes 16 automated unit tests using pytest.
+I used pytest to verify the extraction, transformation
+and validation modules.
+
+The tests use synthetic datasets and temporary files to
+check both expected behavior and error handling.
 
 | Test Module | Passed |
 |---|---:|
@@ -306,12 +258,9 @@ The project includes 16 automated unit tests using pytest.
 | Data integrity | 7 |
 | Total | 16 |
 
-The tests validate normal behavior and error handling
-using synthetic datasets and temporary files.
-
 ![Pytest Results](docs/images/pytest-results.png)
 
-## Installation and Usage
+## Installation and Execution
 
 ### Prerequisites
 
@@ -319,125 +268,158 @@ using synthetic datasets and temporary files.
 - Python
 - Docker Desktop or Docker Engine with Docker Compose
 
-### 1. Clone the Repository
+### 1. Clone the repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/ecommerce-data-engineering.git
+git clone https://github.com/Mariam12633/ecommerce-data-engineering.git
+```
 
+```bash
 cd ecommerce-data-engineering
 ```
 
-### 2. Configure Environment Variables
+### 2. Configure environment variables
 
 Create a `.env` file using `.env.example` as a template
 and configure the PostgreSQL credentials.
 
-Never commit the `.env` file to version control.
+On Windows PowerShell:
 
-### 3. Download the Dataset
-
-Download the nine CSV files from the Olist Kaggle
-dataset and place them in:
-
-```text
-data/raw/
+```powershell
+Copy-Item .env.example .env
 ```
 
-The original dataset is not included in the repository.
+On Linux or macOS:
 
-### 4. Start the Infrastructure
+```bash
+cp .env.example .env
+```
+
+Update the credentials before starting the containers.
+
+### 3. Download the dataset
+
+Download the original CSV files from
+[Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce).
+
+Create the `data/raw/` directory and place all nine CSV files
+from the Olist dataset inside it, keeping their original filenames.
+
+### 4. Start the Docker containers
 
 ```bash
 docker compose up -d --build
 ```
 
-Verify the containers:
+Check the running services:
 
 ```bash
 docker compose ps
 ```
 
-### 5. Access Apache Airflow
+### 5. Run the ETL pipeline
 
-Open:
+Once Airflow is ready, open the web interface:
 
-http://localhost:8080
+[http://localhost:8080](http://localhost:8080)
 
-Retrieve the locally generated Airflow credentials
-and sign in.
+Sign in using the locally generated Airflow credentials.
 
-Activate and trigger the DAG:
+Activate and trigger the DAG from the web interface or
+run the following commands:
 
 ```bash
 docker compose exec airflow airflow dags unpause ecommerce_etl_pipeline
+```
 
+```bash
 docker compose exec airflow airflow dags trigger ecommerce_etl_pipeline
 ```
 
-Monitor the execution through the Airflow interface.
+Monitor the task execution through the Airflow interface.
 
-### 6. Run Unit Tests
+### 6. Run unit tests
 
-Create a Python virtual environment and install the
-project dependencies.
+Create a Python virtual environment:
 
 ```bash
 python -m venv .venv
 ```
 
-Activate the environment on Windows PowerShell:
+Activate it on Windows PowerShell:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
 ```
 
-Install dependencies and run the tests:
+Or on Linux and macOS:
+
+```bash
+source .venv/bin/activate
+```
+
+Install the dependencies:
 
 ```bash
 pip install -r requirements.txt
+```
+
+Run the tests:
+
+```bash
 python -m pytest
 ```
 
-### 7. Stop the Infrastructure
+### 7. Stop the services
 
 ```bash
 docker compose down
 ```
 
-The named Docker volumes preserve the database data.
+The PostgreSQL data is preserved through a named Docker volume.
 
-## Engineering Practices
+## Explore the Data Warehouse
 
-- Modular Python architecture.
-- Separation of extraction, transformation,
-  validation, and loading responsibilities.
-- Environment-based configuration.
-- Containerized development environment.
-- Transactional database operations.
-- Dimensional data modeling.
-- Automated workflow orchestration.
-- Data quality controls.
-- Automated unit testing.
-- Version control.
+Once the pipeline has completed, the following SQL queries
+can be used to explore the warehouse.
 
-## Limitations and Future Improvements
+### Check the number of order items
 
-This project is designed as a local development
-and data engineering portfolio project.
+```sql
+SELECT COUNT(*) AS total_order_items
+FROM warehouse.fact_sales;
+```
 
-Potential improvements include:
+### Verify monetary totals
 
-- Incremental loading and upsert strategies.
-- Apache Parquet for intermediate data storage.
-- Production-ready Airflow deployment.
-- PostgreSQL integration tests.
-- CI/CD with GitHub Actions.
-- Cloud deployment and object storage.
-- Extended models for payments and customer reviews.
-- Power BI dashboards and analytical reporting.
+```sql
+SELECT
+    SUM(price) AS total_price,
+    SUM(freight_value) AS total_freight,
+    SUM(total_value) AS combined_amount
+FROM warehouse.fact_sales;
+```
+
+### Analyze monthly order activity
+
+```sql
+SELECT
+    d.year,
+    d.month,
+    COUNT(DISTINCT f.order_id) AS total_orders,
+    SUM(f.price) AS total_product_value
+FROM warehouse.fact_sales f
+JOIN warehouse.dim_date d
+    ON f.date_key = d.date_key
+GROUP BY d.year, d.month
+ORDER BY d.year, d.month;
+```
+
 
 ## Author
 
-Mariam
+**Mariam Cheddadi**
 
 Data Engineering | Business Intelligence | DevOps
+
+GitHub: [Mariam12633](https://github.com/Mariam12633)
