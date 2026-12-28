@@ -1,11 +1,4 @@
 
--- ============================================
--- Data Warehouse Validation
--- ============================================
-
-
--- 1. Dimension and fact row counts
-
 SELECT 'dim_customers' AS table_name, COUNT(*) AS row_count
 FROM warehouse.dim_customers
 
@@ -32,8 +25,6 @@ FROM warehouse.fact_sales
 ORDER BY table_name;
 
 
--- 2. Compare source and warehouse row counts
-
 SELECT
     source.row_count AS staging_count,
     target.row_count AS warehouse_count,
@@ -54,8 +45,6 @@ CROSS JOIN (
     FROM warehouse.fact_sales
 ) AS target;
 
-
--- 3. Validate monetary amounts
 
 WITH source AS (
     SELECT
@@ -89,8 +78,6 @@ FROM source
 CROSS JOIN target;
 
 
--- 4. Validate calculated amounts
-
 SELECT
     COUNT(*) AS invalid_total_values,
 
@@ -103,8 +90,6 @@ FROM warehouse.fact_sales
 
 WHERE total_value <> price + freight_value;
 
-
--- 5. Validate duplicate business keys
 
 SELECT
     COUNT(*) AS duplicate_keys,
@@ -126,8 +111,6 @@ FROM (
     HAVING COUNT(*) > 1
 ) AS duplicates;
 
-
--- 6. Validate date range
 
 SELECT
     MIN(full_date) AS first_date,
