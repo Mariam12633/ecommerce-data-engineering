@@ -214,27 +214,6 @@ of their order status.
 
 ![Warehouse Validation](docs/images/warehouse-validation.png)
 
-## Workflow Orchestration
-
-Apache Airflow manages the execution of four dependent tasks.
-
-```mermaid
-flowchart TD
-    A["Extract, Transform and Validate"]
-    B["Load Staging Tables"]
-    C["Build Data Warehouse"]
-    D["Validate Data Warehouse"]
-
-    A --> B --> C --> D
-```
-
-The DAG is triggered manually and includes automatic retries,
-task-level logging and validation checks.
-
-The final task compares row counts, product prices and
-freight amounts between staging and the warehouse.
-
-If a validation fails, the task raises an exception.
 
 ### Airflow Execution
 
@@ -245,18 +224,8 @@ execution time of 4 minutes and 16 seconds.
 
 ## Automated Testing
 
-I used pytest to verify the extraction, transformation
-and validation modules.
-
-The tests use synthetic datasets and temporary files to
-check both expected behavior and error handling.
-
-| Test Module | Passed |
-|---|---:|
-| Extraction | 4 |
-| Transformation | 5 |
-| Data integrity | 7 |
-| Total | 16 |
+The project includes 16 unit tests using pytest, covering
+data extraction, transformation and integrity validation.
 
 ![Pytest Results](docs/images/pytest-results.png)
 
