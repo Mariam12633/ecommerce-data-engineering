@@ -1,15 +1,7 @@
 
--- ============================================
--- E-Commerce Data Warehouse
--- Dimensional Model: Star Schema
--- ============================================
+
 
 CREATE SCHEMA IF NOT EXISTS warehouse;
-
-
--- ============================================
--- 1. Customer Dimension
--- ============================================
 
 CREATE TABLE IF NOT EXISTS warehouse.dim_customers (
     customer_key BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -19,11 +11,6 @@ CREATE TABLE IF NOT EXISTS warehouse.dim_customers (
     city TEXT,
     state VARCHAR(2)
 );
-
-
--- ============================================
--- 2. Product Dimension
--- ============================================
 
 CREATE TABLE IF NOT EXISTS warehouse.dim_products (
     product_key BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -39,11 +26,6 @@ CREATE TABLE IF NOT EXISTS warehouse.dim_products (
     product_width_cm DOUBLE PRECISION
 );
 
-
--- ============================================
--- 3. Seller Dimension
--- ============================================
-
 CREATE TABLE IF NOT EXISTS warehouse.dim_sellers (
     seller_key BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     seller_id VARCHAR(32) NOT NULL UNIQUE,
@@ -51,11 +33,6 @@ CREATE TABLE IF NOT EXISTS warehouse.dim_sellers (
     city TEXT,
     state VARCHAR(2)
 );
-
-
--- ============================================
--- 4. Date Dimension
--- ============================================
 
 CREATE TABLE IF NOT EXISTS warehouse.dim_date (
     date_key INTEGER PRIMARY KEY,
@@ -69,11 +46,6 @@ CREATE TABLE IF NOT EXISTS warehouse.dim_date (
     day_name TEXT NOT NULL,
     is_weekend BOOLEAN NOT NULL
 );
-
-
--- ============================================
--- 5. Sales Fact Table
--- ============================================
 
 CREATE TABLE IF NOT EXISTS warehouse.fact_sales (
     sales_key BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -116,11 +88,6 @@ CREATE TABLE IF NOT EXISTS warehouse.fact_sales (
     CONSTRAINT chk_price CHECK (price >= 0),
     CONSTRAINT chk_freight CHECK (freight_value >= 0)
 );
-
-
--- ============================================
--- 6. Indexes for analytical queries
--- ============================================
 
 CREATE INDEX IF NOT EXISTS idx_sales_customer
     ON warehouse.fact_sales(customer_key);
